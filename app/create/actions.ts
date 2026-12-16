@@ -3,6 +3,7 @@
 import { randomInt } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 function generateGameKey(): string {
   // Generate 5 digit game key
@@ -76,8 +77,16 @@ export async function createGame(formData: FormData) {
     throw new Error("Couldn't add terms");
   }
 
-  const gameObject = { gameId, gameKey, title, terms, ownerToken };
-  console.log(gameObject);
+  // Remember the owner: save the secret token in a cookie for this game.
+  // httpOnly = page JavaScript can't read it, only the server can.
+  const cookieStore = await cookies();
+  cookieStore.set(`mingo_owner_${gameKey}`, ownerToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // https only when live
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30, // 30 days, in seconds
+  });
 
   redirect(`/game/${gameKey}`);
 }
