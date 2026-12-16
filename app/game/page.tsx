@@ -9,7 +9,7 @@ export default function TestPage() {
   return (
     <form>
       <div>
-        <label htmlFor="title">Enter Nick name</label>
+        <label htmlFor="name">Enter Nick name</label>
         <input id="name" name="name" type="text" />
       </div>
       <div>
