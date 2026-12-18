@@ -7,7 +7,7 @@ export default function Home() {
         <h1>Mingo</h1>
         <Link href="/create">Create a Game</Link>
         <br />
-        <Link href="/game">Join a Game</Link>
+        <Link href="/join">Join a Game</Link>
       </main>
     </div>
   );
