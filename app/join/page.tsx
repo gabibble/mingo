@@ -22,8 +22,8 @@ export default function TestPage() {
           type="text"
           inputMode="numeric"
           pattern="\d{5}"
-          maxLength="5"
-          minLength="5"
+          maxLength={5}
+          minLength={5}
           required
         />
       </div>

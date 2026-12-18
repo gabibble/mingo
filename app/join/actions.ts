@@ -1,6 +1,7 @@
 "use server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
+import { shuffle } from "@/lib/shuffle";
 
 export async function joinGame(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -36,6 +37,10 @@ export async function joinGame(formData: FormData) {
     throw new Error("Unable to fetch game terms");
   }
 
+  const terms = shuffle(termsData);
+
+  console.log(terms);
+
   // CREATE BOARD
   const { data: board, error: boardError } = await supabaseAdmin
     .from("board")
@@ -49,6 +54,23 @@ export async function joinGame(formData: FormData) {
   }
 
   console.log(board);
+
+  const squares = terms.map((term, index) => ({
+    board_id: board.id,
+    term_id: term.id,
+    position: index,
+  }));
+  console.log(squares);
+
+  // save terms
+  const { error: squaresError } = await supabaseAdmin
+    .from("square")
+    .insert(squares);
+
+  if (squaresError) {
+    console.error(squaresError.message, squaresError.code);
+    throw new Error("Couldn't add terms");
+  }
 
   // redirect(`/game/${code}`);
 }
