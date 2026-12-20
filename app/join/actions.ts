@@ -2,6 +2,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
 import { shuffle } from "@/lib/shuffle";
+import { cookies } from "next/headers";
 
 export async function joinGame(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -62,15 +63,26 @@ export async function joinGame(formData: FormData) {
   }));
   console.log(squares);
 
-  // save terms
+  // save squares
   const { error: squaresError } = await supabaseAdmin
     .from("square")
     .insert(squares);
 
   if (squaresError) {
     console.error(squaresError.message, squaresError.code);
-    throw new Error("Couldn't add terms");
+    throw new Error("Couldn't add squares");
   }
 
-  // redirect(`/game/${code}`);
+  // Remember the player so that the game code url alwways opens to their board
+  // httpOnly = page JavaScript can't read it, only the server can.
+  const cookieStore = await cookies();
+  cookieStore.set(`mingo_board_${code}`, board.id, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+
+  redirect(`/game/${code}`);
 }
