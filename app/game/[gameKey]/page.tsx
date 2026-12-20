@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
+import { cookies } from "next/headers";
 
 async function Game({ params }: { params: Promise<{ gameKey: string }> }) {
   // <Suspense>: shows “Loading…” while the data is on its way.
@@ -9,6 +10,10 @@ async function Game({ params }: { params: Promise<{ gameKey: string }> }) {
   // It always hands you both, and one of them is empty.
 
   const { gameKey } = await params;
+
+  const cookieStore = await cookies();
+  const boardId = cookieStore.get(`mingo_board_${gameKey}`)?.value;
+  console.log("board id:", boardId);
 
   const { data, error } = await supabase
     .from("game")
