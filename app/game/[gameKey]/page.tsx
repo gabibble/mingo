@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import { cookies } from "next/headers";
+import { JoinForm } from "@/app/components/JoinForm";
 
 async function Game({ params }: { params: Promise<{ gameKey: string }> }) {
   // <Suspense>: shows “Loading…” while the data is on its way.
@@ -13,6 +14,11 @@ async function Game({ params }: { params: Promise<{ gameKey: string }> }) {
 
   const cookieStore = await cookies();
   const boardId = cookieStore.get(`mingo_board_${gameKey}`)?.value;
+
+  if (!boardId) {
+    return <JoinForm gameKey={gameKey} />;
+  }
+
   console.log("board id:", boardId);
 
   const { data, error } = await supabase
@@ -21,7 +27,7 @@ async function Game({ params }: { params: Promise<{ gameKey: string }> }) {
     .eq("game_key", gameKey)
     .single();
 
-  console.log(data);
+  console.log("data", data);
 
   if (error) {
     console.error(error.message, error.code);
